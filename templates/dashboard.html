@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | FinLedger Bank{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Welcome, {{ summary.user.full_name }}</h2>
+        <p class="muted-text">Account overview and recent activity</p>
+    </div>
+    <div class="account-pill">
+        <span>Account No:</span>
+        <strong id="accountNumberText">{{ summary.account.account_number }}</strong>
+        <button type="button" class="btn-copy" data-copy-target="accountNumberText" title="Copy account number">
+            Copy
+        </button>
+    </div>
+</div>
+
+<section class="stats-grid">
+    <article class="card balance-card">
+        <span class="card-label">Available Balance</span>
+        <p class="balance-amount">{{ summary.account.formatted_balance }}</p>
+        <div class="quick-actions">
+            <a href="{{ url_for('deposit') }}" class="btn btn-primary btn-sm">Deposit</a>
+            <a href="{{ url_for('withdraw') }}" class="btn btn-secondary btn-sm">Withdraw</a>
+            <a href="{{ url_for('transfer') }}" class="btn btn-outline btn-sm">Transfer</a>
+        </div>
+    </article>
+
+    <article class="card stat-card">
+        <span class="card-label">Total Deposits</span>
+        <p class="stat-value text-credit">{{ summary.formatted_total_deposits }}</p>
+        <p class="stat-note">Cumulative direct deposits</p>
+    </article>
+
+    <article class="card stat-card">
+        <span class="card-label">Total Withdrawals</span>
+        <p class="stat-value text-debit">{{ summary.formatted_total_withdrawals }}</p>
+        <p class="stat-note">Cumulative direct withdrawals</p>
+    </article>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h3>Recent Transactions</h3>
+            <p class="muted-text">Latest 5 entries for your account</p>
+        </div>
+        <a href="{{ url_for('transactions') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+
+    {% if summary.recent_transactions %}
+    <div class="table-responsive">
+        <table class="tx-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in summary.recent_transactions %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('transaction_detail', transaction_id=tx.id) }}" class="tx-link">
+                            {{ tx.reference_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ tx.transaction_type | lower }}">
+                            {{ tx.display_type }}
+                        </span>
+                    </td>
+                    <td>
+                        <div>{{ tx.description }}</div>
+                        {% if tx.counterparty_account_number %}
+                        <small class="muted-text">A/C: {{ tx.counterparty_account_number }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="{% if tx.is_credit %}text-credit{% else %}text-debit{% endif %} font-medium">
+                        {% if tx.is_credit %}+{% else %}-{% endif %}{{ tx.formatted_amount }}
+                    </td>
+                    <td>{{ tx.formatted_date }}</td>
+                    <td>
+                        <span class="status-pill status-{{ tx.status | lower }}">{{ tx.status }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No transactions yet. Make your first deposit to get started.</p>
+        <a href="{{ url_for('deposit') }}" class="btn btn-primary btn-sm">Deposit Funds</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Withdraw Funds | FinLedger Bank{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Withdraw Funds</h2>
+        <p class="muted-text">Withdraw money from your available balance</p>
+    </div>
+</div>
+
+<div class="operation-layout">
+    <section class="card">
+        <form action="{{ url_for('withdraw') }}" method="POST" class="stack-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="amount">Withdrawal Amount (&#8377;)</label>
+                <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    step="0.01"
+                    min="0.01"
+                    value="{{ form_data.get('amount', '') }}"
+                    placeholder="e.g., 1000.00"
+                    required
+                >
+                <div class="preset-row" aria-label="Quick amount presets">
+                    <button type="button" class="btn-preset" data-amount="500">&#8377;500</button>
+                    <button type="button" class="btn-preset" data-amount="1000">&#8377;1,000</button>
+                    <button type="button" class="btn-preset" data-amount="2000">&#8377;2,000</button>
+                    <button type="button" class="btn-preset" data-amount="5000">&#8377;5,000</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Note / Description (Optional)</label>
+                <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    maxlength="200"
+                    value="{{ form_data.get('description', '') }}"
+                    placeholder="e.g., ATM withdrawal or bill payment"
+                >
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Confirm Withdrawal</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </section>
+
+    <aside class="card balance-summary-side">
+        <span class="card-label">Account Number</span>
+        <p class="side-account">{{ account.account_number }}</p>
+        <span class="card-label">Current Available Balance</span>
+        <p class="side-balance">{{ account.formatted_balance }}</p>
+        <p class="muted-text">Withdrawals exceeding your available balance are automatically rejected.</p>
+    </aside>
+</div>
+{% endblock %}

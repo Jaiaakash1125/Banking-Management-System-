@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FinLedger Banking Simulation{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if session.get('user_id') %}app-body{% else %}auth-body{% endif %}">
+    {% if session.get('user_id') %}
+    <div class="app-shell">
+        <header class="mobile-header">
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+                &#9776;
+            </button>
+            <span class="mobile-brand">FinLedger Bank</span>
+        </header>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">FL</div>
+                <div>
+                    <h1 class="brand-name">FinLedger Bank</h1>
+                    <p class="brand-tag">Educational Simulation</p>
+                </div>
+            </div>
+
+            <div class="sidebar-user">
+                <p class="sidebar-user-name">{{ current_user_name }}</p>
+                {% if current_account_number %}
+                <p class="sidebar-account-num">A/C: {{ current_account_number }}</p>
+                {% endif %}
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Primary navigation">
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    Dashboard
+                </a>
+                <a href="{{ url_for('deposit') }}" class="nav-link {% if request.endpoint == 'deposit' %}active{% endif %}">
+                    Deposit Funds
+                </a>
+                <a href="{{ url_for('withdraw') }}" class="nav-link {% if request.endpoint == 'withdraw' %}active{% endif %}">
+                    Withdraw Funds
+                </a>
+                <a href="{{ url_for('transfer') }}" class="nav-link {% if request.endpoint == 'transfer' %}active{% endif %}">
+                    Fund Transfer
+                </a>
+                <a href="{{ url_for('transactions') }}" class="nav-link {% if request.endpoint in ('transactions', 'transaction_detail') %}active{% endif %}">
+                    Transaction History
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-logout">Logout</button>
+                </form>
+                <p class="sim-disclaimer">Simulated banking environment. No real money.</p>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-container" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="alert-close" aria-label="Dismiss notification">&times;</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    <div class="auth-shell">
+        <div class="auth-header">
+            <div class="brand-logo">FL</div>
+            <h1>FinLedger Bank</h1>
+            <p class="brand-subtitle">Personal Banking Management System (Simulation)</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-container" role="status" aria-live="polite">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="alert-close" aria-label="Dismiss notification">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block auth_content %}{% endblock %}
+
+        <footer class="auth-footer">
+            <p>Educational Python &amp; Flask project. No real currency or external banking APIs are used.</p>
+        </footer>
+    </div>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | FinLedger Bank{% endblock %}
+
+{% block auth_content %}
+<section class="card auth-card">
+    <h2>Sign in to your account</h2>
+    <p class="muted-text">Access your balance, deposits, withdrawals, and fund transfers.</p>
+
+    <form action="{{ url_for('login') }}" method="POST" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ form_email or '' }}"
+                placeholder="you@example.com"
+                required
+                autocomplete="email"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+            >
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+
+    <p class="auth-switch">
+        New customer?
+        <a href="{{ url_for('register') }}">Create a bank account</a>
+    </p>
+</section>
+{% endblock %}

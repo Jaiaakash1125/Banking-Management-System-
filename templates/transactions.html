@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History | FinLedger Bank{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Transaction History</h2>
+        <p class="muted-text">Complete ledger for account {{ account.account_number }} (newest first)</p>
+    </div>
+    <div class="account-pill">
+        <span>Balance:</span>
+        <strong>{{ account.formatted_balance }}</strong>
+    </div>
+</div>
+
+<section class="card">
+    <form action="{{ url_for('transactions') }}" method="GET" class="filter-bar">
+        <div class="filter-group">
+            <label for="type">Filter by Type:</label>
+            <select id="type" name="type" class="filter-select">
+                <option value="ALL" {% if selected_type == 'ALL' %}selected{% endif %}>All Transactions</option>
+                <option value="DEPOSIT" {% if selected_type == 'DEPOSIT' %}selected{% endif %}>Deposits</option>
+                <option value="WITHDRAWAL" {% if selected_type == 'WITHDRAWAL' %}selected{% endif %}>Withdrawals</option>
+                <option value="TRANSFER_OUT" {% if selected_type == 'TRANSFER_OUT' %}selected{% endif %}>Transfers Sent</option>
+                <option value="TRANSFER_IN" {% if selected_type == 'TRANSFER_IN' %}selected{% endif %}>Transfers Received</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply Filter</button>
+            {% if selected_type != 'ALL' %}
+            <a href="{{ url_for('transactions') }}" class="btn btn-outline btn-sm">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="tx-table">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                    <th>Amount</th>
+                    <th>Balance After</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('transaction_detail', transaction_id=tx.id) }}" class="tx-link">
+                            {{ tx.reference_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ tx.transaction_type | lower }}">
+                            {{ tx.display_type }}
+                        </span>
+                    </td>
+                    <td>
+                        <div>{{ tx.description }}</div>
+                        {% if tx.counterparty_account_number %}
+                        <small class="muted-text">Counterparty: {{ tx.counterparty_account_number }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="{% if tx.is_credit %}text-credit{% else %}text-debit{% endif %} font-medium">
+                        {% if tx.is_credit %}+{% else %}-{% endif %}{{ tx.formatted_amount }}
+                    </td>
+                    <td>{{ tx.formatted_balance_after }}</td>
+                    <td>{{ tx.formatted_date }}</td>
+                    <td>
+                        <span class="status-pill status-{{ tx.status | lower }}">{{ tx.status }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No transactions found for the selected filter.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction {{ transaction.reference_id }} | FinLedger Bank{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Transaction Receipt</h2>
+        <p class="muted-text">Reference {{ transaction.reference_id }} for account {{ account.account_number }}</p>
+    </div>
+    <a href="{{ url_for('transactions') }}" class="btn btn-outline btn-sm">Back to History</a>
+</div>
+
+<section class="card receipt-card">
+    <div class="receipt-top">
+        <div>
+            <span class="badge badge-{{ transaction.transaction_type | lower }}">
+                {{ transaction.display_type }}
+            </span>
+            <p class="receipt-amount {% if transaction.is_credit %}text-credit{% else %}text-debit{% endif %}">
+                {% if transaction.is_credit %}+{% else %}-{% endif %}{{ transaction.formatted_amount }}
+            </p>
+        </div>
+        <span class="status-pill status-{{ transaction.status | lower }}">{{ transaction.status }}</span>
+    </div>
+
+    <dl class="receipt-grid">
+        <div>
+            <dt>Transaction ID</dt>
+            <dd>{{ transaction.reference_id }}</dd>
+        </div>
+        <div>
+            <dt>Date &amp; Time</dt>
+            <dd>{{ transaction.formatted_date }}</dd>
+        </div>
+        <div>
+            <dt>Account Number</dt>
+            <dd>{{ account.account_number }}</dd>
+        </div>
+        <div>
+            <dt>Balance After</dt>
+            <dd>{{ transaction.formatted_balance_after }}</dd>
+        </div>
+        {% if transaction.counterparty_account_number %}
+        <div>
+            <dt>Counterparty Account</dt>
+            <dd>{{ transaction.counterparty_account_number }}</dd>
+        </div>
+        {% endif %}
+        <div>
+            <dt>Description</dt>
+            <dd>{{ transaction.description }}</dd>
+        </div>
+    </dl>
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Register | FinLedger Bank{% endblock %}
+
+{% block auth_content %}
+<section class="card auth-card">
+    <h2>Open a new account</h2>
+    <p class="muted-text">A unique bank account number is generated automatically upon registration.</p>
+
+    <form action="{{ url_for('register') }}" method="POST" class="stack-form" id="registerForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input
+                type="text"
+                id="full_name"
+                name="full_name"
+                value="{{ form_data.get('full_name', '') }}"
+                placeholder="e.g., Aarav Sharma"
+                minlength="2"
+                maxlength="100"
+                required
+                autocomplete="name"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ form_data.get('email', '') }}"
+                placeholder="you@example.com"
+                required
+                autocomplete="email"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Minimum 8 characters with letters &amp; numbers"
+                minlength="8"
+                required
+                autocomplete="new-password"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                placeholder="Re-enter your password"
+                minlength="8"
+                required
+                autocomplete="new-password"
+            >
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+    </form>
+
+    <p class="auth-switch">
+        Already registered?
+        <a href="{{ url_for('login') }}">Sign in here</a>
+    </p>
+</section>
+{% endblock %}

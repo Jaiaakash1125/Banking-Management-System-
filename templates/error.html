@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} - {{ title }} | FinLedger Bank{% endblock %}
+
+{% block content %}
+<section class="card error-card">
+    <p class="error-code">{{ status_code }}</p>
+    <h2>{{ title }}</h2>
+    <p class="muted-text">{{ message }}</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Return to Dashboard</a>
+</section>
+{% endblock %}
+
+{% block auth_content %}
+<section class="card error-card">
+    <p class="error-code">{{ status_code }}</p>
+    <h2>{{ title }}</h2>
+    <p class="muted-text">{{ message }}</p>
+    <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Go to Sign In</a>
+</section>
+{% endblock %}
